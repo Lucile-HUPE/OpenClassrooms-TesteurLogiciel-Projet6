@@ -17,56 +17,65 @@ const slides = [
 	}
 ]
 
-let dots = document.querySelector(".dots");
-
 const slideImgPath = "./assets/images/slideshow/";
-let leftArrow = document.querySelector("#banner .arrow_left");
-let rightArrow = document.querySelector("#banner .arrow_right");
 let bannerImg = document.querySelector(".banner-img");
 let slideIndex = 0;
 
-for (index = 0; index < slides.length; index++) {
-	let dotId = "slideDot" + (index + 1);
-	let dot = `
-		<input class="dot" type="radio" id="${dotId}" name="slideDot">
-	`;
-	dots.innerHTML += dot;
-}
+function updateSlideShowImg(index) {
+	slideIndex = index;
+	bannerImg.src = slideImgPath + slides[index].image;
+	bannerImg.alt = slides[index].tagLine;
 
-updateSlideShowImg();
-
-function updateSlideShowImg() {
-	bannerImg.src = slideImgPath + slides[slideIndex].image;
-	bannerImg.alt = slides[slideIndex].tagLine;
-
-	for (index = 0; index < slides.length; index++) {
-		let dotId = "slideDot" + (index + 1);
+	for (i = 0; i < slides.length; i++) {
+		const dotId = "slideDot" + (i + 1);
 		let dot = document.getElementById(dotId)
-		const isSelected = index == slideIndex;
+		const isSelected = (i == slideIndex);
 		dot.checked = isSelected;
-		if (isSelected)
-		{
+		if (isSelected) {
 			dot.classList.add("dot_selected");
 		}
-		else
-		{
+		else {
 			dot.classList.remove("dot_selected");
 		}
 	}
 }
 
-leftArrow.addEventListener("click", () => {
-	slideIndex--;
-	if (slideIndex < 0)
-		slideIndex = slides.length - 1;
+function main() {
+	let dots = document.querySelector(".dots");
+	for (i = 0; i < slides.length; i++) {
+		let dotId = "slideDot" + (i + 1);
+		let dot = `
+		<input class="dot" type="radio" id="${dotId}" name="slideDot">
+	`;
+		dots.innerHTML += dot;
+	}
 
-	updateSlideShowImg();
-})
+	updateSlideShowImg(0);
 
-rightArrow.addEventListener("click", () => {
-	slideIndex++;
-	if (slideIndex >= slides.length)
-		slideIndex = 0;
+	const dotsAll = document.querySelectorAll(".dot");
+	dotsAll.forEach((dot, index) => {
+		dot.addEventListener("change", () => {
+			if (event.target.checked)
+				updateSlideShowImg(index);
+		});
+	});
 
-	updateSlideShowImg();
-})
+	const leftArrow = document.querySelector("#banner .arrow_left");
+	const rightArrow = document.querySelector("#banner .arrow_right");
+
+	leftArrow.addEventListener("click", () => {
+		slideIndex--;
+		if (slideIndex < 0)
+			slideIndex = slides.length - 1;
+		updateSlideShowImg(slideIndex);
+	})
+
+	rightArrow.addEventListener("click", () => {
+		slideIndex++;
+		if (slideIndex >= slides.length)
+			slideIndex = 0;
+		updateSlideShowImg(slideIndex);
+	})
+}
+
+main();
